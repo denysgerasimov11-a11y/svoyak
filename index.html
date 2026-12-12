@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Свояк — вікторина</title>
+  <style>
+:root {
+  --bg-1: #050a24;
+  --bg-2: #0b1b4d;
+  --panel: #0a1440;
+  --panel-2: #122269;
+  --gold: #f5c542;
+  --gold-soft: #ffe28a;
+  --accent: #2f6bff;
+  --danger: #ff4d6d;
+  --ok: #2fd07a;
+  --text: #eef2ff;
+  --muted: #8fa1d8;
+  --radius: 16px;
+  --shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Segoe UI", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(900px 500px at 15% -10%, rgba(47, 107, 255, 0.35), transparent 60%),
+    radial-gradient(700px 400px at 100% 0%, rgba(245, 197, 66, 0.16), transparent 55%),
+    linear-gradient(160deg, var(--bg-1), var(--bg-2) 60%, #04081c);
+  background-attachment: fixed;
+  padding: 20px clamp(12px, 3vw, 44px) 48px;
+}
+
+/* ---------- Верхня панель ---------- */
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 18px;
+  font-size: 28px;
+  font-weight: 800;
+  color: #06122f;
+  background: linear-gradient(145deg, var(--gold-soft), var(--gold));
+  box-shadow: 0 10px 26px rgba(245, 197, 66, 0.35);
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: clamp(24px, 3.4vw, 34px);
+  letter-spacing: 0.18em;
+  color: var(--gold);
+  text-shadow: 0 2px 18px rgba(245, 197, 66, 0.35);
+}
+
+.brand p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ghost-btn {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: 0.18s;
+}
+
+.ghost-btn:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+  background: rgba(245, 197, 66, 0.08);
+}
+
+/* ---------- Команди ---------- */
+
+.teams {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.team {
+  position: relative;
+  padding: 14px 16px;
+  border-radius: var(--radius);
+  background: linear-gradient(160deg, rgba(18, 34, 105, 0.9), rgba(8, 18, 56, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  cursor: pointer;
+  transition: 0.18s;
+}
+
+.team:hover {
+  border-color: rgba(245, 197, 66, 0.4);
+}
+
+.team.active {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px var(--gold), 0 14px 30px rgba(245, 197, 66, 0.18);
+}
+
+.team.active::after {
+  content: "АКТИВНА";
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  color: var(--gold);
+  opacity: 0.85;
+}
+
+.team-name {
+  width: 100%;
+  border: none;
+  border-bottom: 1px dashed transparent;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  padding: 0 0 4px;
+  max-width: 70%;
+}
+
+.team-name:focus {
+  outline: none;
+  border-bottom-color: rgba(245, 197, 66, 0.6);
+}
+
+.team-score {
+  display: block;
+  margin-top: 8px;
+  font-size: 30px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+
+.team-score.negative {
+  color: var(--danger);
+}
+
+/* ---------- Табло ---------- */
+
+.board-wrap {
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(150px, 1fr));
+  gap: 10px;
+  min-width: 780px;
+}
+
+.category-cell {
+  display: grid;
+  place-items: center;
+  min-height: 74px;
+  padding: 10px;
+  text-align: center;
+  font-weight: 800;
+  font-size: clamp(13px, 1.2vw, 16px);
+  letter-spacing: 0.1em;
+  color: #06122f;
+  border-radius: 12px;
+  background: linear-gradient(160deg, var(--gold-soft), var(--gold));
+  box-shadow: 0 8px 20px rgba(245, 197, 66, 0.22);
+  text-transform: uppercase;
+}
+
+.cell {
+  min-height: 86px;
+  border: 1px solid rgba(47, 107, 255, 0.35);
+  border-radius: 12px;
+  background: linear-gradient(165deg, var(--panel-2), var(--panel));
+  color: var(--gold);
+  font-size: clamp(22px, 2.6vw, 34px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s, border-color 0.15s;
+}
+
+.cell:hover:not(.used) {
+  transform: translateY(-3px);
+  border-color: var(--gold);
+  box-shadow: 0 14px 30px rgba(47, 107, 255, 0.35);
+}
+
+.cell.used {
+  cursor: default;
+  border-color: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.03);
+  color: transparent;
+  position: relative;
+  font-size: 0;
+}
+
+.cell.used::after {
+  content: "✓";
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+  color: rgba(143, 161, 216, 0.35);
+}
+
+/* ---------- Меню вибору тем ---------- */
+
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: rgba(2, 6, 22, 0.84);
+  backdrop-filter: blur(10px);
+  animation: fade 0.18s ease;
+}
+
+.menu {
+  width: min(760px, 100%);
+  padding: 26px clamp(18px, 3vw, 34px) 30px;
+  border-radius: 22px;
+  background: linear-gradient(170deg, #132d80, #071134 75%);
+  border: 1px solid rgba(245, 197, 66, 0.35);
+  box-shadow: var(--shadow);
+  animation: rise 0.22s ease;
+}
+
+.menu-kicker {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.menu h2 {
+  margin: 8px 0 10px;
+  font-size: clamp(24px, 3.2vw, 32px);
+  color: var(--gold);
+}
+
+.menu-hint {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 60ch;
+}
+
+.theme-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 20px 0 22px;
+}
+
+.theme-chip {
+  padding: 13px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(47, 107, 255, 0.45);
+  background: rgba(47, 107, 255, 0.12);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: 0.16s;
+}
+
+.theme-chip small {
+  display: block;
+  margin-top: 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0;
+  opacity: 0.6;
+}
+
+.theme-chip:hover {
+  border-color: var(--gold);
+  transform: translateY(-2px);
+}
+
+.theme-chip[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: linear-gradient(145deg, var(--gold-soft), var(--gold));
+  color: #06122f;
+  box-shadow: 0 8px 20px rgba(245, 197, 66, 0.3);
+}
+
+.theme-chip[aria-pressed="true"] small {
+  opacity: 0.75;
+}
+
+.menu-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.menu-note {
+  min-height: 18px;
+  margin: 14px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.primary-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* ---------- Модальне вікно ---------- */
+
+.hidden {
+  display: none !important;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(2, 6, 22, 0.78);
+  backdrop-filter: blur(6px);
+  animation: fade 0.18s ease;
+}
+
+.modal {
+  width: min(820px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: 22px clamp(18px, 3vw, 34px) 26px;
+  border-radius: 22px;
+  background: linear-gradient(170deg, #122a7a, #071134 70%);
+  border: 1px solid rgba(245, 197, 66, 0.35);
+  box-shadow: var(--shadow);
+  animation: rise 0.22s ease;
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.chip {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  background: rgba(245, 197, 66, 0.12);
+  border: 1px solid rgba(245, 197, 66, 0.35);
+}
+
+.chip-price {
+  color: #06122f;
+  background: var(--gold);
+  border-color: var(--gold);
+}
+
+.icon-btn {
+  margin-left: auto;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: transparent;
+  color: var(--muted);
+  font-size: 15px;
+  cursor: pointer;
+  transition: 0.16s;
+}
+
+.icon-btn:hover {
+  color: var(--text);
+  border-color: var(--text);
+}
+
+.question {
+  margin: 22px 0;
+  font-size: clamp(20px, 2.4vw, 27px);
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.answer {
+  padding: 16px 18px;
+  border-radius: 14px;
+  border-left: 4px solid var(--ok);
+  background: rgba(47, 208, 122, 0.08);
+  animation: fade 0.2s ease;
+}
+
+.answer-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ok);
+}
+
+.answer p {
+  margin: 8px 0 0;
+  font-size: clamp(17px, 1.9vw, 21px);
+  color: #d9ffe9;
+}
+
+.modal-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.primary-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 13px 26px;
+  font: inherit;
+  font-weight: 700;
+  font-size: 15px;
+  cursor: pointer;
+  color: #06122f;
+  background: linear-gradient(145deg, var(--gold-soft), var(--gold));
+  box-shadow: 0 10px 24px rgba(245, 197, 66, 0.3);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.primary-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 30px rgba(245, 197, 66, 0.42);
+}
+
+.score-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.score-actions-label {
+  margin-right: 4px;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.score-btn {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--text);
+  font: inherit;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 9px 16px;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+  transition: 0.16s;
+}
+
+.score-btn.plus:hover {
+  color: var(--ok);
+  border-color: var(--ok);
+  background: rgba(47, 208, 122, 0.12);
+}
+
+.score-btn.minus:hover {
+  color: var(--danger);
+  border-color: var(--danger);
+  background: rgba(255, 77, 109, 0.12);
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 640px) {
+  body { padding: 14px 12px 32px; }
+  .team-name { max-width: 60%; }
+  .team-score { font-size: 24px; }
+  .modal-foot { flex-direction: column; align-items: stretch; }
+  .primary-btn { width: 100%; }
+  .score-actions { justify-content: center; flex-wrap: wrap; }
+}
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">С</span>
+      <div>
+        <h1>СВОЯК</h1>
+        <p id="subtitle">Вікторина на 25 питань</p>
+      </div>
+    </div>
+    <button id="menuBtn" class="ghost-btn" type="button">Меню</button>
+  </header>
+
+  <section class="teams" id="teams" aria-label="Рахунок команд"></section>
+
+  <main class="board-wrap">
+    <div class="board" id="board" aria-label="Ігрове табло"></div>
+  </main>
+
+  <div class="menu-backdrop hidden" id="menu">
+    <div class="menu" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+      <span class="menu-kicker">Налаштування гри</span>
+      <h2 id="menuTitle">Обери теми</h2>
+      <p class="menu-hint" id="menuHint">
+        Познач одну або кілька категорій. Гра візьме до п’яти випадкових тем.
+        Питання не повторюються між іграми, поки не вичерпається банк.
+      </p>
+
+      <div class="theme-list" id="themeList"></div>
+
+      <div class="menu-actions">
+        <button class="ghost-btn" id="randomBtn" type="button">Випадкові 5</button>
+        <button class="primary-btn" id="startBtn" type="button" disabled>Почати гру</button>
+      </div>
+
+      <p class="menu-note" id="menuNote"></p>
+    </div>
+  </div>
+
+  <div class="modal-backdrop hidden" id="backdrop">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalCategory">
+      <header class="modal-head">
+        <span class="chip" id="modalCategory">Категорія</span>
+        <span class="chip chip-price" id="modalPrice">100</span>
+        <button class="icon-btn" id="closeBtn" type="button" aria-label="Закрити">✕</button>
+      </header>
+
+      <p class="question" id="modalQuestion"></p>
+
+      <div class="answer hidden" id="answerBox">
+        <span class="answer-label">Відповідь</span>
+        <p id="modalAnswer"></p>
+      </div>
+
+      <footer class="modal-foot">
+        <button class="primary-btn" id="revealBtn" type="button">Показати відповідь</button>
+        <div class="score-actions">
+          <span class="score-actions-label" id="activeTeamLabel">Команда</span>
+          <button class="score-btn plus" id="plusBtn" type="button">+100</button>
+          <button class="score-btn minus" id="minusBtn" type="button">−100</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+const QUESTIONS_BANK = [
+  {
+    category: "КІНО",
+    items: [
+      { price: 100, q: "Як звати чарівника з фільмів про Гаррі Поттера, який був директором Гоґвортсу?", a: "Альбус Дамблдор" },
+      { price: 100, q: "Який актор зіграв Форреста Ґампа в однойменному фільмі?", a: "Том Генкс" },
+      { price: 200, q: "Який актор зіграв Джека у фільмі «Титанік» 1997 року?", a: "Леонардо Ді Капріо" },
+      { price: 200, q: "Хто зіграв головну роль у фільмі «Матриця»?", a: "Кіану Рівз" },
+      { price: 300, q: "Як називається вигадана країна, у якій відбуваються події фільму «Чорна пантера»?", a: "Ваканда" },
+      { price: 300, q: "Яка студія створила мультфільм «Історія іграшок»?", a: "Pixar" },
+      { price: 400, q: "Хто став режисером фільму «Кримінальне чтиво»?", a: "Квентін Тарантіно" },
+      { price: 400, q: "Хто зняв фільм «Аватар» 2009 року?", a: "Джеймс Кемерон" },
+      { price: 500, q: "Який фільм став першим неангломовним фільмом, що отримав «Оскар» за найкращий фільм?", a: "«Паразити» (2019), режисер Пон Джун Хо" },
+      { price: 500, q: "Хто виконав роль Джокера у фільмі «Джокер» 2019 року?", a: "Хоакін Фенікс" }
+    ]
+  },
+
+  {
+    category: "ІГРИ",
+    items: [
+      { price: 100, q: "Як називається гра, у якій потрібно будувати з блоків і виживати?", a: "Minecraft" },
+      { price: 100, q: "У якій грі водопровідник Маріо рятує принцесу?", a: "Super Mario" },
+      { price: 200, q: "Яка компанія створила гру GTA V?", a: "Rockstar Games" },
+      { price: 200, q: "Яка компанія створила ігрову консоль PlayStation?", a: "Sony" },
+      { price: 300, q: "У якому році вийшла перша версія Minecraft?", a: "2009 рік (Minecraft Classic)" },
+      { price: 300, q: "Як звати головного героя серії ігор The Legend of Zelda?", a: "Лінк" },
+      { price: 400, q: "Як називається ігровий рушій, на якому створено більшість ігор серії Counter-Strike?", a: "Source (для CS2 використовується Source 2)" },
+      { price: 400, q: "Яка гра від CD Projekt Red розповідає про відьмака Ґеральта?", a: "The Witcher 3: Wild Hunt" },
+      { price: 500, q: "Яка гра стала першою комерційно успішною відеогрою з відкритим світом у тривимірному середовищі, що започаткувала відому серію Grand Theft Auto?", a: "Grand Theft Auto III (2001)" },
+      { price: 500, q: "Яка гра CD Projekt Red 2020 року стала відомою через проблемний запуск?", a: "Cyberpunk 2077" }
+    ]
+  },
+
+  {
+    category: "СПОРТ",
+    items: [
+      { price: 100, q: "Скільки гравців однієї футбольної команди перебувають на полі на початку матчу?", a: "11 гравців" },
+      { price: 100, q: "Скільки гравців однієї баскетбольної команди перебувають на майданчику?", a: "5 гравців" },
+      { price: 200, q: "Скільки кілець зображено на олімпійському прапорі?", a: "5 кілець" },
+      { price: 200, q: "У якому виді спорту використовується термін «нокдаун»?", a: "У боксі" },
+      { price: 300, q: "Яка країна виграла чемпіонат світу з футболу 2022 року?", a: "Аргентина" },
+      { price: 300, q: "Яка країна виграла чемпіонат світу з футболу 2018 року?", a: "Франція" },
+      { price: 400, q: "У якому виді спорту використовується термін «шах і мат»?", a: "У шахах" },
+      { price: 400, q: "У якому місті проходили літні Олімпійські ігри 2024 року?", a: "Париж" },
+      { price: 500, q: "Хто у 2019 році подолав марафонську дистанцію швидше ніж за дві години у спеціально організованому забігу, який не визнається офіційним світовим рекордом?", a: "Еліуд Кіпчоге — 1:59:40 (Відень, 2019)" },
+      { price: 500, q: "Хто є найрезультативнішим гравцем в історії НБА за кількістю набраних очок?", a: "Леброн Джеймс" }
+    ]
+  },
+
+  {
+    category: "УКРАЇНА",
+    items: [
+      { price: 100, q: "Яка столиця України?", a: "Київ" },
+      { price: 100, q: "Які кольори має прапор України?", a: "Синій і жовтий" },
+      { price: 200, q: "Як називається найбільша річка України?", a: "Дніпро" },
+      { price: 200, q: "Яке місто є найбільшим портом України на Чорному морі?", a: "Одеса" },
+      { price: 300, q: "У якому році Україна проголосила незалежність?", a: "1991 рік" },
+      { price: 300, q: "У якому році відбулася Помаранчева революція?", a: "2004 рік" },
+      { price: 400, q: "Хто був автором музики Державного гімну України?", a: "Михайло Вербицький" },
+      { price: 400, q: "Хто написав вірш «Заповіт»?", a: "Тарас Шевченко" },
+      { price: 500, q: "Як називався перший український друкований буквар, виданий у Львові 1574 року?", a: "«Буквар» Івана Федорова" },
+      { price: 500, q: "Яка українська АЕС є найбільшою атомною електростанцією в Європі?", a: "Запорізька АЕС" }
+    ]
+  },
+
+  {
+    category: "НАУКА",
+    items: [
+      { price: 100, q: "Яка планета найближча до Сонця?", a: "Меркурій" },
+      { price: 100, q: "Який газ рослини поглинають із повітря під час фотосинтезу?", a: "Вуглекислий газ (CO₂)" },
+      { price: 200, q: "Скільки планет у Сонячній системі?", a: "8 планет" },
+      { price: 200, q: "Яка речовина на Землі зустрічається у трьох агрегатних станах?", a: "Вода" },
+      { price: 300, q: "Який хімічний символ має золото?", a: "Au" },
+      { price: 300, q: "Який хімічний символ має залізо?", a: "Fe" },
+      { price: 400, q: "Яка частинка атома має негативний електричний заряд?", a: "Електрон" },
+      { price: 400, q: "Скільки хромосом у клітині людини?", a: "46" },
+      { price: 500, q: "Який фізик сформулював принцип невизначеності, що стосується одночасного визначення координати та імпульсу частинки?", a: "Вернер Гейзенберг" },
+      { price: 500, q: "Хто сформулював закон всесвітнього тяжіння?", a: "Ісаак Ньютон" }
+    ]
+  },
+
+  {
+    category: "ТЕХНОЛОГІЇ",
+    items: [
+      { price: 100, q: "Яка компанія створила Windows?", a: "Microsoft" },
+      { price: 100, q: "Яка компанія випускає операційну систему macOS?", a: "Apple" },
+      { price: 200, q: "Що означає CPU?", a: "Центральний процесор" },
+      { price: 200, q: "Яка компанія створила Android?", a: "Google" },
+      { price: 200, q: "Що означає абревіатура RAM?", a: "Оперативна пам'ять" },
+      { price: 300, q: "Що означає абревіатура GPU?", a: "Графічний процесор" },
+      { price: 300, q: "Хто заснував компанію Apple разом зі Стівом Джобсом?", a: "Стів Возняк і Рональд Вейн" },
+      { price: 300, q: "Яка мова використовується для стилізації вебсторінок?", a: "CSS" },
+      { price: 400, q: "У якому році був створений перший iPhone?", a: "2007" },
+      { price: 400, q: "Яка система числення використовується комп'ютерами на базовому рівні?", a: "Двійкова" },
+      { price: 400, q: "Хто створив ядро операційної системи Linux?", a: "Лінус Торвальдс" },
+      { price: 500, q: "Хто створив мову програмування Python?", a: "Гвідо ван Россум" },
+      { price: 500, q: "Що означає протокол HTTPS?", a: "Hypertext Transfer Protocol Secure" },
+      { price: 500, q: "Яка технологія лежить в основі криптовалют, зокрема Bitcoin?", a: "Блокчейн" }
+    ]
+  },
+
+  {
+    category: "ІСТОРІЯ",
+    items: [
+      { price: 100, q: "У якому році почалася Друга світова війна?", a: "1939" },
+      { price: 100, q: "Хто був першим президентом США?", a: "Джордж Вашингтон" },
+      { price: 100, q: "Хто був першим космонавтом Землі?", a: "Юрій Гагарін" },
+      { price: 200, q: "У якому році впала Берлінська стіна?", a: "1989" },
+      { price: 200, q: "Хто відкрив Америку для європейців у 1492 році?", a: "Христофор Колумб" },
+      { price: 200, q: "У якому році розпочалася Перша світова війна?", a: "1914" },
+      { price: 300, q: "У якому році відбулася Французька революція?", a: "1789" },
+      { price: 300, q: "Яка імперія мала столицю в Константинополі?", a: "Візантійська імперія" },
+      { price: 300, q: "Хто очолив Індію в боротьбі за незалежність без насильства?", a: "Магатма Ганді" },
+      { price: 400, q: "Хто був першим імператором Риму?", a: "Октавіан Август" },
+      { price: 400, q: "У якому році відбулася битва при Ватерлоо?", a: "1815" },
+      { price: 400, q: "У якому році людина вперше ступила на Місяць?", a: "1969" },
+      { price: 500, q: "Який договір завершив Першу світову війну між Німеччиною та союзниками?", a: "Версальський договір" },
+      { price: 500, q: "Хто був автором праці «Держава»?", a: "Платон" },
+      { price: 500, q: "Хто був першим президентом України?", a: "Леонід Кравчук" }
+    ]
+  },
+
+  {
+    category: "ГЕОГРАФІЯ",
+    items: [
+      { price: 100, q: "Який найбільший океан на Землі?", a: "Тихий океан" },
+      { price: 100, q: "На якому материку розташована Єгипет?", a: "Африка" },
+      { price: 100, q: "Яка столиця Франції?", a: "Париж" },
+      { price: 200, q: "Яка найвища гора світу?", a: "Еверест" },
+      { price: 200, q: "Яка столиця Японії?", a: "Токіо" },
+      { price: 200, q: "Яка найменша країна світу?", a: "Ватикан" },
+      { price: 300, q: "Яка найбільша пустеля світу?", a: "Антарктична пустеля" },
+      { price: 300, q: "Яка річка протікає через Париж?", a: "Сена" },
+      { price: 300, q: "Яке море є найсолонішим у світі?", a: "Мертве море" },
+      { price: 400, q: "Яка країна має найбільшу кількість часових поясів?", a: "Франція" },
+      { price: 400, q: "Яке озеро є найглибшим у світі?", a: "Байкал" },
+      { price: 400, q: "Яка найдовша гірська система суходолу?", a: "Анди" },
+      { price: 500, q: "Яка протока розділяє Азію та Північну Америку?", a: "Берингова протока" },
+      { price: 500, q: "Яка країна повністю оточує Лесото?", a: "Південно-Африканська Республіка" },
+      { price: 500, q: "Яка країна має найбільше населення у світі?", a: "Індія" }
+    ]
+  },
+
+  {
+    category: "МУЗИКА",
+    items: [
+      { price: 100, q: "Скільки струн у класичній гітарі?", a: "6 струн" },
+      { price: 100, q: "Скільки клавіш має стандартне фортепіано?", a: "88 клавіш" },
+      { price: 200, q: "Хто написав «Місячну сонату»?", a: "Людвіг ван Бетховен" },
+      { price: 200, q: "Який гурт виконав пісню «Bohemian Rhapsody»?", a: "Queen" },
+      { price: 300, q: "Який український гурт переміг на Євробаченні 2022 року?", a: "Kalush Orchestra" },
+      { price: 300, q: "Хто написав пісню «Червона рута»?", a: "Володимир Івасюк" },
+      { price: 400, q: "Хто є автором опери «Кармен»?", a: "Жорж Бізе" },
+      { price: 400, q: "Який музичний жанр зародився в Новому Орлеані?", a: "Джаз" },
+      { price: 500, q: "Хто є автором опери «Травіата»?", a: "Джузеппе Верді" },
+      { price: 500, q: "Хто написав цикл «Пори року»?", a: "Антоніо Вівальді" }
+    ]
+  },
+
+  {
+    category: "ЛІТЕРАТУРА",
+    items: [
+      { price: 100, q: "Хто написав роман «Гаррі Поттер і філософський камінь»?", a: "Джоан Роулінг" },
+      { price: 100, q: "Хто написав «Пригоди Тома Сойєра»?", a: "Марк Твен" },
+      { price: 200, q: "Хто автор твору «Маленький принц»?", a: "Антуан де Сент-Екзюпері" },
+      { price: 200, q: "Хто написав трагедію «Ромео і Джульєтта»?", a: "Вільям Шекспір" },
+      { price: 300, q: "Хто написав роман «1984»?", a: "Джордж Орвелл" },
+      { price: 300, q: "Хто написав поему «Мертві душі»?", a: "Микола Гоголь" },
+      { price: 400, q: "Хто автор поеми «Енеїда»?", a: "Іван Котляревський" },
+      { price: 400, q: "Хто написав повість «Старий і море»?", a: "Ернест Гемінґвей" },
+      { price: 500, q: "Хто написав роман «Майстер і Маргарита»?", a: "Михайло Булгаков" },
+      { price: 500, q: "Хто написав роман «Улісс»?", a: "Джеймс Джойс" }
+    ]
+  },
+
+  {
+    category: "ТВАРИНИ",
+    items: [
+      { price: 100, q: "Яка тварина є найбільшою на Землі?", a: "Синій кит" },
+      { price: 100, q: "Скільки ніг у павука?", a: "8 ніг" },
+      { price: 200, q: "Яка найбільша тварина на суходолі?", a: "Африканський слон" },
+      { price: 200, q: "Яка тварина є символом Австралії та носить дитинча в сумці?", a: "Кенгуру" },
+      { price: 300, q: "Який птах не вміє літати й живе в Антарктиді?", a: "Пінгвін" },
+      { price: 300, q: "Яка тварина має найдовшу шию?", a: "Жираф" },
+      { price: 400, q: "Яка тварина є найшвидшою на Землі?", a: "Сапсан" },
+      { price: 400, q: "Яку морську тварину вважають однією з найрозумніших?", a: "Дельфін" },
+      { price: 500, q: "Яка тварина має найдовшу тривалість життя серед хребетних?", a: "Гренландська акула" },
+      { price: 500, q: "Скільки сердець має восьминіг?", a: "Три серця" }
+    ]
+  },
+
+  {
+    category: "ЇЖА",
+    items: [
+      { price: 100, q: "Яка країна є батьківщиною піци?", a: "Італія" },
+      { price: 100, q: "Яка країна є батьківщиною суші?", a: "Японія" },
+      { price: 200, q: "Яка спеція надає каррі жовтого кольору?", a: "Куркума" },
+      { price: 200, q: "З чого виготовляють вино?", a: "З винограду" },
+      { price: 300, q: "Який овоч є основою українського борщу?", a: "Буряк" },
+      { price: 300, q: "Який горіх традиційно використовують для соусу песто?", a: "Кедровий горіх (пінія)" },
+      { price: 400, q: "Яка країна є батьківщиною паельї?", a: "Іспанія" },
+      { price: 400, q: "Який гриб росте під землею, і його шукають за допомогою собак або свиней?", a: "Трюфель" },
+      { price: 500, q: "Яка спеція є найдорожчою у світі за вагою?", a: "Шафран" },
+      { price: 500, q: "З яких бобів виготовляють шоколад?", a: "З какао-бобів" }
+    ]
+  },
+
+  {
+    category: "МИСТЕЦТВО",
+    items: [
+      { price: 100, q: "Якими фарбами найчастіше малюють на папері?", a: "Акварель" },
+      { price: 100, q: "На чому найчастіше малюють олійними фарбами?", a: "На полотні" },
+      { price: 200, q: "Хто намалював «Мону Лізу»?", a: "Леонардо да Вінчі" },
+      { price: 200, q: "Хто написав картину «Дівчина з перловою сережкою»?", a: "Ян Вермеєр" },
+      { price: 300, q: "Хто автор картини «Зоряна ніч»?", a: "Вінсент ван Гог" },
+      { price: 300, q: "Хто написав картину «Крик»?", a: "Едвард Мунк" },
+      { price: 400, q: "Хто написав картину «Дев'ятий вал»?", a: "Іван Айвазовський" },
+      { price: 400, q: "У якому музеї зберігається «Мона Ліза»?", a: "Лувр" },
+      { price: 500, q: "Хто створив скульптуру «Давид»?", a: "Мікеланджело" },
+      { price: 500, q: "Хто автор картини «Поцілунок» (1908)?", a: "Густав Клімт" }
+    ]
+  },
+
+  {
+    category: "КОСМОС",
+    items: [
+      { price: 100, q: "Як називається природний супутник Землі?", a: "Місяць" },
+      { price: 100, q: "Яка зоря є найближчою до Землі?", a: "Сонце" },
+      { price: 200, q: "Яка планета відома як «Червона планета»?", a: "Марс" },
+      { price: 200, q: "Яка планета має найпомітніші кільця?", a: "Сатурн" },
+      { price: 300, q: "Хто першим вийшов у відкритий космос?", a: "Олексій Леонов" },
+      { price: 300, q: "Хто першим ступив на Місяць?", a: "Ніл Армстронг" },
+      { price: 400, q: "Яка найбільша планета Сонячної системи?", a: "Юпітер" },
+      { price: 400, q: "Який апарат NASA досліджував Плутон у 2015 році?", a: "New Horizons" },
+      { price: 500, q: "Як називається галактика, у якій знаходиться Сонячна система?", a: "Чумацький Шлях" },
+      { price: 500, q: "Яка теорія описує походження Всесвіту?", a: "Теорія Великого вибуху" }
+    ]
+  },
+
+  {
+    category: "МАТЕМАТИКА",
+    items: [
+      { price: 100, q: "Скільки буде 7 × 8?", a: "56" },
+      { price: 100, q: "Скільки сторін у квадрата?", a: "4" },
+      { price: 200, q: "Як називається число, що ділиться лише на одиницю і на себе?", a: "Просте число" },
+      { price: 200, q: "Як називається результат додавання?", a: "Сума" },
+      { price: 300, q: "Скільки градусів у сумі кутів трикутника?", a: "180°" },
+      { price: 300, q: "Скільки буде 2 у десятому степені?", a: "1024" },
+      { price: 400, q: "Як називається відношення довжини кола до його діаметра?", a: "Число π (пі)" },
+      { price: 400, q: "Як називається відрізок, що з'єднує дві точки кола через центр?", a: "Діаметр" },
+      { price: 500, q: "Хто сформулював теорему про квадрат гіпотенузи?", a: "Піфагор" },
+      { price: 500, q: "Яке число називають «золотим перетином»?", a: "Приблизно 1,618 (φ)" }
+    ]
+  },
+
+  {
+    category: "УКРАЇНСЬКА МОВА",
+    items: [
+      { price: 100, q: "Скільки літер в українському алфавіті?", a: "33 літери" },
+      { price: 100, q: "Скільки голосних звуків в українській мові?", a: "6 голосних" },
+      { price: 200, q: "Яка частина мови відповідає на питання «хто? що?»?", a: "Іменник" },
+      { price: 200, q: "Яка частина мови означає дію предмета?", a: "Дієслово" },
+      { price: 300, q: "Як називається знак «ь»?", a: "М'який знак" },
+      { price: 300, q: "Скільки відмінків в українській мові?", a: "7 відмінків" },
+      { price: 400, q: "Як називається розділ мовознавства, що вивчає звуки?", a: "Фонетика" },
+      { price: 400, q: "Як називається головний член речення, що відповідає на питання «хто? що?»?", a: "Підмет" },
+      { price: 500, q: "Хто уклав «Граматику» 1619 року, одну з перших граматик церковнослов'янської мови?", a: "Мелетій Смотрицький" },
+      { price: 500, q: "Як називається слово, що має кілька значень?", a: "Багатозначне слово" }
+    ]
+  }
+];
+
+const CATEGORIES_PER_GAME = 5;
+const PRICES = [100, 200, 300, 400, 500];
+
+const USED_STORAGE_KEY = "svoyak_used_questions_v1";
+const USED_CATEGORIES_KEY = "svoyak_used_categories_v1";
+
+// Перемішування масиву
+function shuffleArray(array) {
+  const result = [...array];
+
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+
+  return result;
+}
+
+// Унікальний ідентифікатор питання
+function questionId(category, item) {
+  return `${category}||${item.price}||${item.q}`;
+}
+
+function loadUsedQuestions() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(USED_STORAGE_KEY) || "[]");
+    return new Set(Array.isArray(raw) ? raw : []);
+  } catch (error) {
+    return new Set();
+  }
+}
+
+function saveUsedQuestions(used) {
+  try {
+    localStorage.setItem(USED_STORAGE_KEY, JSON.stringify([...used]));
+  } catch (error) {
+    /* localStorage може бути недоступний — тоді просто не запам'ятовуємо */
+  }
+}
+
+function loadUsedCategories() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(USED_CATEGORIES_KEY) || "[]");
+    return new Set(Array.isArray(raw) ? raw : []);
+  } catch (error) {
+    return new Set();
+  }
+}
+
+function saveUsedCategories(used) {
+  try {
+    localStorage.setItem(USED_CATEGORIES_KEY, JSON.stringify([...used]));
+  } catch (error) {
+    /* ignore */
+  }
+}
+
+// Створення нової гри: до 5 випадкових категорій
+// (з обраних тем або з усього банку),
+// по одному випадковому питанню на кожну ціну.
+// Питання, які вже траплялися, не повторюються, поки не вичерпається запас.
+function generateGame(themes) {
+  const pool =
+    themes && themes.length
+      ? QUESTIONS_BANK.filter((category) => themes.includes(category.category))
+      : QUESTIONS_BANK;
+
+  const need = Math.min(CATEGORIES_PER_GAME, pool.length);
+  const usedCategories = loadUsedCategories();
+  const used = loadUsedQuestions();
+  const chosenTexts = new Set();
+
+  // Спочатку беремо теми, яких ще не було; коли вони закінчаться — починаємо нове коло
+  let freshCategories = pool.filter((category) => !usedCategories.has(category.category));
+  if (freshCategories.length < need) {
+    usedCategories.clear();
+    freshCategories = pool;
+  }
+
+  const selectedCategories = shuffleArray(freshCategories).slice(0, need);
+  selectedCategories.forEach((category) => usedCategories.add(category.category));
+  saveUsedCategories(usedCategories);
+
+  const game = selectedCategories.map((category) => ({
+    category: category.category,
+    items: PRICES.map((price) => {
+      const all = category.items.filter((item) => item.price === price && !chosenTexts.has(item.q));
+      if (!all.length) return null;
+
+      let fresh = all.filter((item) => !used.has(questionId(category.category, item)));
+
+      // Якщо всі питання цієї ціни вже траплялися — починаємо коло заново
+      if (!fresh.length) {
+        all.forEach((item) => used.delete(questionId(category.category, item)));
+        fresh = all;
+      }
+
+      const picked = shuffleArray(fresh)[0];
+      used.add(questionId(category.category, picked));
+      chosenTexts.add(picked.q);
+
+      return { ...picked };
+    }).filter(Boolean)
+  }));
+
+  saveUsedQuestions(used);
+  return game;
+}
+
+</script>
+  <script>
+(() => {
+  "use strict";
+
+  /* ---------------- Стан гри ---------------- */
+
+  const teams = [
+    { name: "Команда 1", score: 0 },
+    { name: "Команда 2", score: 0 }
+  ];
+
+  let activeTeam = 0;
+  let current = null; // { cat, item, price, cell }
+  let QUESTIONS = []; // поточна гра створюється в меню
+  let selectedThemes = []; // обрані в меню теми
+  const used = new Set(); // "cat-index:item-index"
+
+  /* ---------------- Елементи ---------------- */
+
+  const boardEl = document.getElementById("board");
+  const teamsEl = document.getElementById("teams");
+  const backdrop = document.getElementById("backdrop");
+  const modalCategory = document.getElementById("modalCategory");
+  const modalPrice = document.getElementById("modalPrice");
+  const modalQuestion = document.getElementById("modalQuestion");
+  const modalAnswer = document.getElementById("modalAnswer");
+  const answerBox = document.getElementById("answerBox");
+  const revealBtn = document.getElementById("revealBtn");
+  const plusBtn = document.getElementById("plusBtn");
+  const minusBtn = document.getElementById("minusBtn");
+  const activeTeamLabel = document.getElementById("activeTeamLabel");
+  const closeBtn = document.getElementById("closeBtn");
+  const subtitle = document.getElementById("subtitle");
+  const menuBtn = document.getElementById("menuBtn");
+  const menu = document.getElementById("menu");
+  const themeList = document.getElementById("themeList");
+  const startBtn = document.getElementById("startBtn");
+  const randomBtn = document.getElementById("randomBtn");
+  const menuNote = document.getElementById("menuNote");
+  const menuHint = document.getElementById("menuHint");
+
+  /* ---------------- Табло ---------------- */
+
+  function renderBoard() {
+    boardEl.innerHTML = "";
+    if (!QUESTIONS.length) return;
+
+    const categories = QUESTIONS.length;
+    boardEl.style.gridTemplateColumns = `repeat(${categories}, minmax(140px, 1fr))`;
+    boardEl.style.minWidth = categories >= 5 ? "780px" : `${Math.max(categories, 1) * 170}px`;
+
+    const prices = PRICES;
+
+    // Заголовки категорій
+    QUESTIONS.forEach((cat) => {
+      const head = document.createElement("div");
+      head.className = "category-cell";
+      head.textContent = cat.category;
+      boardEl.appendChild(head);
+    });
+
+    // Рядки з цінами
+    prices.forEach((price) => {
+      QUESTIONS.forEach((cat, catIndex) => {
+        const itemIndex = cat.items.findIndex((it) => it.price === price);
+        if (itemIndex === -1) {
+          boardEl.appendChild(document.createElement("div"));
+          return;
+        }
+
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "cell";
+        cell.dataset.key = `${catIndex}:${itemIndex}`;
+        cell.textContent = price;
+
+        if (used.has(cell.dataset.key)) cell.classList.add("used");
+        cell.addEventListener("click", () => {
+          if (used.has(cell.dataset.key)) return;
+          openQuestion(catIndex, itemIndex, cell);
+        });
+
+        boardEl.appendChild(cell);
+      });
+    });
+  }
+
+  /* ---------------- Команди ---------------- */
+
+  function renderTeams() {
+    teamsEl.innerHTML = "";
+
+    teams.forEach((team, index) => {
+      const card = document.createElement("div");
+      card.className = "team" + (index === activeTeam ? " active" : "");
+      card.addEventListener("click", () => {
+        activeTeam = index;
+        renderTeams();
+        if (current) updateScoreLabel();
+      });
+
+      const name = document.createElement("input");
+      name.className = "team-name";
+      name.value = team.name;
+      name.setAttribute("aria-label", `Назва команди ${index + 1}`);
+      name.addEventListener("input", () => {
+        team.name = name.value || `Команда ${index + 1}`;
+        if (current) updateScoreLabel();
+      });
+      name.addEventListener("click", (e) => e.stopPropagation());
+
+      const score = document.createElement("span");
+      score.className = "team-score" + (team.score < 0 ? " negative" : "");
+      score.textContent = team.score;
+
+      card.append(name, score);
+      teamsEl.appendChild(card);
+    });
+  }
+
+  function updateScoreLabel() {
+    activeTeamLabel.textContent = teams[activeTeam].name;
+  }
+
+  function applyScore(delta) {
+    if (!current) return;
+    teams[activeTeam].score += delta;
+    closeQuestion();
+  }
+
+  /* ---------------- Модальне вікно ---------------- */
+
+  function openQuestion(catIndex, itemIndex, cell) {
+    const cat = QUESTIONS[catIndex];
+    const item = cat.items[itemIndex];
+    current = { cat, item, price: item.price, cell };
+
+    modalCategory.textContent = cat.category;
+    modalPrice.textContent = item.price;
+    modalQuestion.textContent = item.q;
+    modalAnswer.textContent = item.a;
+
+    answerBox.classList.add("hidden");
+    revealBtn.textContent = "Показати відповідь";
+    plusBtn.textContent = `+${item.price}`;
+    minusBtn.textContent = `−${item.price}`;
+    updateScoreLabel();
+
+    backdrop.classList.remove("hidden");
+    revealBtn.focus();
+  }
+
+  function revealAnswer() {
+    if (!current) return;
+    answerBox.classList.remove("hidden");
+    revealBtn.textContent = "Відповідь показано";
+    revealBtn.disabled = true;
+  }
+
+  function closeQuestion() {
+    if (current) used.add(current.cell.dataset.key);
+    current = null;
+    backdrop.classList.add("hidden");
+    revealBtn.disabled = false;
+    renderTeams();
+    renderBoard();
+  }
+
+  /* ---------------- Меню вибору тем ---------------- */
+
+  function pluralCategories(n) {
+    const mod10 = n % 10;
+    const mod100 = n % 100;
+    if (mod10 === 1 && mod100 !== 11) return "категорія";
+    if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "категорії";
+    return "категорій";
+  }
+
+  function renderThemes() {
+    themeList.innerHTML = "";
+
+    QUESTIONS_BANK.forEach((cat) => {
+      const selected = selectedThemes.includes(cat.category);
+
+      const chip = document.createElement("button");
+      chip.type = "button";
+      chip.className = "theme-chip";
+      chip.setAttribute("aria-pressed", String(selected));
+
+      const name = document.createElement("span");
+      name.textContent = cat.category;
+
+      const count = document.createElement("small");
+      count.textContent = `${cat.items.length} питань`;
+
+      chip.append(name, count);
+      chip.addEventListener("click", () => {
+        selectedThemes = selected
+          ? selectedThemes.filter((t) => t !== cat.category)
+          : [...selectedThemes, cat.category];
+        renderThemes();
+        updateStartState();
+      });
+
+      themeList.appendChild(chip);
+    });
+  }
+
+  function updateStartState() {
+    const count = selectedThemes.length;
+    startBtn.disabled = count === 0;
+
+    if (count === 0) {
+      menuNote.textContent = "Обери хоча б одну тему, щоб почати гру.";
+    } else if (count <= CATEGORIES_PER_GAME) {
+      menuNote.textContent = `Буде ${count} ${pluralCategories(count)} — ${count * 5} питань.`;
+    } else {
+      menuNote.textContent = `Обрано ${count} тем — у гру потраплять 5 випадкових із них.`;
+    }
+  }
+
+  function openMenu() {
+    const totalQuestions = QUESTIONS_BANK.reduce(
+      (sum, category) => sum + category.items.length,
+      0
+    );
+    menuHint.textContent =
+      `У банку ${QUESTIONS_BANK.length} тем і ${totalQuestions} питань. ` +
+      "Познач одну або кілька категорій — гра візьме до п’яти випадкових. " +
+      "Питання не повторюються між іграми, поки не вичерпається банк.";
+
+    renderThemes();
+    updateStartState();
+    menu.classList.remove("hidden");
+  }
+
+  function startGame(themes) {
+    used.clear();
+    teams.forEach((t) => (t.score = 0));
+    activeTeam = 0;
+    QUESTIONS = generateGame(themes);
+    current = null;
+    backdrop.classList.add("hidden");
+    revealBtn.disabled = false;
+    menu.classList.add("hidden");
+
+    subtitle.textContent = `Вікторина на ${QUESTIONS.length * 5} питань`;
+    renderTeams();
+    renderBoard();
+  }
+
+  /* ---------------- Події ---------------- */
+
+  menuBtn.addEventListener("click", openMenu);
+  startBtn.addEventListener("click", () => {
+    if (selectedThemes.length) startGame(selectedThemes);
+  });
+  randomBtn.addEventListener("click", () => startGame());
+
+  revealBtn.addEventListener("click", revealAnswer);
+  plusBtn.addEventListener("click", () => current && applyScore(current.price));
+  minusBtn.addEventListener("click", () => current && applyScore(-current.price));
+  closeBtn.addEventListener("click", closeQuestion);
+
+  backdrop.addEventListener("click", (e) => {
+    if (e.target === backdrop) closeQuestion();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (backdrop.classList.contains("hidden")) return;
+
+    if (e.key === "Escape") {
+      closeQuestion();
+    } else if (e.key === " " || e.key === "Enter") {
+      if (document.activeElement?.tagName === "BUTTON") return;
+      e.preventDefault();
+      if (answerBox.classList.contains("hidden")) revealAnswer();
+    }
+  });
+
+  /* ---------------- Старт ---------------- */
+
+  renderTeams();
+  renderBoard();
+  openMenu();
+})();
+
+</script>
+</body>
+</html>
